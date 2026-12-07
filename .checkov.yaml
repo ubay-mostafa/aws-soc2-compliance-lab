@@ -1,0 +1,11 @@
+﻿framework:
+  - terraform
+skip-check:
+  # Single-region lab architecture: Cross-Region Replication (CRR) intentionally omitted to prevent multi-region storage duplication
+  - CKV_AWS_144
+  # AWS S3 Server Access Logging service mandates SSE-S3 (AES256) on target log buckets; SSE-KMS is unsupported by AWS
+  - CKV_AWS_145
+  # S3 lifecycle rules managed selectively on high-churn log prefixes; primary buckets protected by Object Lock retention
+  - CKV2_AWS_61
+  # S3 event notifications not required where CloudTrail data/management events and CloudWatch alarms provide coverage
+  - CKV2_AWS_62

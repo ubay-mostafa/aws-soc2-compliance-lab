@@ -1,4 +1,4 @@
-﻿name: SOC 2 Shift-Left & Runtime Compliance
+name: SOC 2 Shift-Left & Runtime Compliance
 
 on:
   push:
@@ -36,6 +36,7 @@ jobs:
           directory: .
           framework: terraform
           soft_fail: false
+          config_file: .checkov.yaml
 
   runtime-prowler-audit:
     name: Prowler SOC 2 AWS Audit
