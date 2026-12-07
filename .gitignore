@@ -1,0 +1,14 @@
+﻿# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+tfplan
+crash.log
+
+# Raw Prowler outputs (contains AWS Account ID and local paths)
+output/
+
+# OS / Editor
+.DS_Store
+.vscode/

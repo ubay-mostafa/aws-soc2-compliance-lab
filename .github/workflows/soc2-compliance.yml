@@ -1,0 +1,82 @@
+﻿name: SOC 2 Shift-Left & Runtime Compliance
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  shift-left-iac-scan:
+    name: Checkov Static Terraform Analysis
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Terraform Format & Validate
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false
+          terraform validate
+
+      - name: Run Checkov IaC Security Scan
+        uses: bridgecrewio/checkov-action@master
+        with:
+          directory: .
+          framework: terraform
+          soft_fail: false
+
+  runtime-prowler-audit:
+    name: Prowler SOC 2 AWS Audit
+    needs: shift-left-iac-scan
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    env:
+      AWS_REGION: eu-north-1
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_PROWLER_SCANNER_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Install Prowler
+        run: pip install prowler
+
+      - name: Execute SOC 2 Compliance Scan
+        run: |
+          mkdir -p prowler-reports
+          prowler aws \
+            --compliance soc2_aws \
+            -f ${{ env.AWS_REGION }} \
+            -w mutelist.yaml \
+            -M html csv json-ocsf \
+            -o prowler-reports
+
+      - name: Upload Audit Artifacts to GitHub
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soc2-prowler-report-${{ github.run_number }}
+          path: prowler-reports/
+          retention-days: 90
+
+      - name: Archive Versioned Audit Evidence to S3
+        if: vars.AUDIT_EVIDENCE_BUCKET != ''
+        run: |
+          TIMESTAMP=$(date -u +"%Y/%m/%d/%H%M%S")
+          aws s3 cp prowler-reports/ "s3://${{ vars.AUDIT_EVIDENCE_BUCKET }}/soc2-audits/${TIMESTAMP}/" --recursive

@@ -1,0 +1,16 @@
+Mutelist:
+  Accounts:
+    "111122223333":
+      Checks:
+        "iam_aws_attached_policy_no_administrative_privileges":
+          Regions:
+            - "*"
+          Resources:
+            - "AccountFullAccessRole"
+          Description: "Organization-managed bootstrap role protected by AWS Organization SCP p-a1c9ye1g."
+        "s3_bucket_kms_encryption":
+          Regions:
+            - "eu-north-1"
+          Resources:
+            - "ubay-soc2-server-access-logs-111122223333"
+          Description: "AWS S3 Server Access Logging service mandates SSE-S3 (AES256) on target log buckets."
