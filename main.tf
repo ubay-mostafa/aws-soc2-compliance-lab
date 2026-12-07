@@ -663,8 +663,8 @@ resource "aws_iam_role_policy_attachment" "prowler_view_only" {
   policy_arn = "arn:aws:iam::aws:policy/job-function/ViewOnlyAccess"
 }
 
-#checkov:skip=CKV_AWS_355:Read-only account-wide audit discovery actions (Describe*/LookupEvents) do not support ARN-level resource scoping in AWS IAM
 resource "aws_iam_role_policy" "prowler_extra_reads" {
+  #checkov:skip=CKV_AWS_355:Read-only account-wide audit discovery actions (Describe*/LookupEvents) do not support ARN-level resource scoping in AWS IAM
   name = "soc2-prowler-extra-read-permissions"
   role = aws_iam_role.prowler_scanner.id
   policy = jsonencode({
@@ -779,6 +779,10 @@ resource "aws_s3_bucket_lifecycle_configuration" "server_access_logs_self_cleanu
 
     expiration {
       days = 30
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
     }
 
     abort_incomplete_multipart_upload {
