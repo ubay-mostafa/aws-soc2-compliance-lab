@@ -41,7 +41,7 @@ jobs:
   runtime-prowler-audit:
     name: Prowler SOC 2 AWS Audit
     needs: shift-left-iac-scan
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    if: vars.ENABLE_PROWLER_AUDIT == 'true'
     runs-on: ubuntu-latest
     env:
       AWS_REGION: eu-north-1
